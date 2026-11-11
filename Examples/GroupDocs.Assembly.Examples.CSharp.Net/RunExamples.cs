@@ -51,6 +51,15 @@ ChangeTargetFileFormat.Run();
 AssembleUsingInterfaceDataModel.Run();
 AssembleUsingCustomDataRowFunction.Run();
 
+// New in 26.11
+AssembleFromJsonWithSchema.Run();
+UseFileDataLikeTypedObjects.Run();
+InsertImageFromRelativePath.Run();
+InsertImageIntoTableCell.Run();
+SetBackColorFromHexString.Run();
+ControlExternalResources.Run();
+GenerateDocumentPreview.Run();
+
 Console.WriteLine();
 Console.WriteLine("All done.");
 Console.ReadKey();
