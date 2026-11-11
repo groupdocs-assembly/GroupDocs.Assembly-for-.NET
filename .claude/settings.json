@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet bin/Debug/net10.0/GroupDocs.Assembly.Examples.CSharp.Net10.dll)",
+      "Bash(sed -i 's#<PackageReference Include=\"GroupDocs.Assembly\" Version=\"[^\"]*\" />#<PackageReference Include=\"GroupDocs.Assembly\" Version=\"*-*\" />#' GroupDocs.Assembly.Examples.CSharp.Net.csproj)",
+      "Bash(rm -rf obj bin)",
+      "Bash(python -c \"import json; d=json.load\\(open\\('obj/project.assets.json'\\)\\); [print\\(k\\) for t in d['targets'].values\\(\\) for k in t if k.lower\\(\\).startswith\\('groupdocs.assembly/'\\)]\")",
+      "Bash(python -c \"import json; d=json.load\\(open\\('obj/project.assets.json'\\)\\); print\\('libraries:'\\); [print\\(' ',k\\) for k in d.get\\('libraries',{}\\) if 'groupdocs.assembly' in k.lower\\(\\)]\")",
+      "Bash(sed -i 's#<PackageReference Include=\"GroupDocs.Assembly\" Version=\"[^\"]*\" />#<PackageReference Include=\"GroupDocs.Assembly\" Version=\"26.6.0-alpha-20260614093124\" />#' GroupDocs.Assembly.Examples.CSharp.Net.csproj)",
+      "Bash(sed -i 's#<PackageReference Include=\"GroupDocs.Assembly\" Version=\"[^\"]*\" />#<PackageReference Include=\"GroupDocs.Assembly\" Version=\"26.6.0-alpha-20260629184621\" />#' GroupDocs.Assembly.Examples.CSharp.Net.csproj)",
+      "Bash(sed -i 's#<PackageReference Include=\"GroupDocs.Assembly\" Version=\"[^\"]*\" />#<PackageReference Include=\"GroupDocs.Assembly\" Version=\"999.9.9-alpha\" />#' GroupDocs.Assembly.Examples.CSharp.Net.csproj)",
+      "Bash(sed -i 's#<PackageReference Include=\"GroupDocs.Assembly\" Version=\"[^\"]*\" />#<PackageReference Include=\"GroupDocs.Assembly\" Version=\"26.7.999\" />#' GroupDocs.Assembly.Examples.CSharp.Net.csproj)",
+      "Bash(python -c \"import sys,json; v=json.load\\(sys.stdin\\)['versions']; print\\('latest 3:', v[-3:]\\)\")",
+      "mcp__groupdocs-parser__extract_text",
+      "Bash(sed -i '1i import io,sys' /tmp/extract.py)",
+      "Bash(sed -i '2i sys.stdout=io.TextIOWrapper\\(sys.stdout.buffer,encoding=\"utf-8\",errors=\"replace\"\\)' /tmp/extract.py)",
+      "Bash(sed -i 's/print\\(text_of\\(f\\)\\\\[:900\\\\]\\)/print\\(text_of\\(f\\).replace\\(\"\\\\\\\\ufeff\",\"\"\\)[:700]\\)/' /tmp/extract.py)",
+      "Bash(python /tmp/extract.py AssemblePresentationFromJson.pptx AssembleSpreadsheetFromJson.docx AssembleNumberedList.docx AssembleBulletedList.odp MultipleDataSources.odt)"
+    ]
+  }
+}
