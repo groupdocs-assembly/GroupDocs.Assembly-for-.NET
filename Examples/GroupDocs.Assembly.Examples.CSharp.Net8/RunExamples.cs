@@ -60,6 +60,13 @@ SetBackColorFromHexString.Run();
 ControlExternalResources.Run();
 GenerateDocumentPreview.Run();
 
+// More template features
+FormatValues.Run();
+UseConditionsAndVariables.Run();
+InsertHtmlDynamically.Run();
+UseAggregatesAndGrouping.Run();
+HandleTemplateErrors.Run();
+
 Console.WriteLine();
 Console.WriteLine("All done.");
 Console.ReadKey();

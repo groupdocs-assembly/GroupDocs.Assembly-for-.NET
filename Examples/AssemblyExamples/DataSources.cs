@@ -142,5 +142,61 @@ namespace AssemblyExamples
 
             Assert.AreEqual("Hello, World!", targetString);
         }
+
+        /// <summary>
+        /// Check a template against a JSON Schema instead of the data: members declared in the schema can be used even if
+        /// they are empty, null or missing in the data, and value types come from the schema.
+        /// Feature is supported by version 26.11 or greater.
+        /// </summary>
+        [Test]
+        public void JsonWithSchema()
+        {
+            //ExStart:JsonWithSchema
+            // Customer.json has "Cards": [] and "Loyalty": null; the schema also keeps "Account": "00042" a string.
+            JsonDataSource dataSource = new JsonDataSource(DataSourcesDir + "Customer.json", DataSourcesDir + "Customer.schema.json");
+
+            DocumentAssembler assembler = new DocumentAssembler();
+            assembler.AssembleDocument(TemplatesDir + "Json schema.docx",
+                ArtifactsDir + "DataSources.JsonWithSchema.docx",
+                new DataSourceInfo(dataSource, "customer"));
+            //ExEnd:JsonWithSchema
+
+            string text = AssembleToText("Json schema.docx",
+                new DataSourceInfo(new JsonDataSource(DataSourcesDir + "Customer.json", DataSourcesDir + "Customer.schema.json"), "customer"));
+            StringAssert.Contains("Account number: 00042", text);
+            StringAssert.Contains("No payment card on file.", text);
+        }
+
+        /// <summary>
+        /// Templates written for typed objects work on the same data loaded from JSON: members of dates without .Value,
+        /// $id/$ref references of Json.NET, GroupBy over nested objects.
+        /// Feature is supported by version 26.11 or greater.
+        /// </summary>
+        [Test]
+        public void FileDataLikeTypedObjects()
+        {
+            //ExStart:FileDataLikeTypedObjects
+            // Every order of Customers.json refers to its customer with "$ref"; the template uses o.OrderDate.Month.
+            DocumentAssembler assembler = new DocumentAssembler();
+            assembler.AssembleDocument(TemplatesDir + "Customer orders.docx",
+                ArtifactsDir + "DataSources.FileDataLikeTypedObjects.docx",
+                new DataSourceInfo(new JsonDataSource(DataSourcesDir + "Customers.json"), "customers"));
+            //ExEnd:FileDataLikeTypedObjects
+
+            string text = AssembleToText("Customer orders.docx",
+                new DataSourceInfo(new JsonDataSource(DataSourcesDir + "Customers.json"), "customers"));
+            StringAssert.Contains("2/2015: Lenovo G50 for Ali Ahmed", text);
+        }
+
+        private static string AssembleToText(string template, DataSourceInfo data)
+        {
+            using (FileStream source = File.OpenRead(TemplatesDir + template))
+            using (MemoryStream result = new MemoryStream())
+            {
+                new DocumentAssembler().AssembleDocument(source, result, new LoadSaveOptions(FileFormat.Text), data);
+
+                return Encoding.UTF8.GetString(result.ToArray());
+            }
+        }
     }
 }

@@ -1,7 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using AssemblyExamples.Data;
 using GroupDocs.Assembly;
+using GroupDocs.Assembly.Data;
 using NUnit.Framework;
 
 namespace AssemblyExamples
@@ -91,6 +94,8 @@ namespace AssemblyExamples
         [TestCase("Empty paragraph.docx")]
         [TestCase("Empty paragraph.pptx")]
         [TestCase("Empty paragraph.msg")]
+        [TestCase("Empty paragraph.xlsx")] // Spreadsheets and plain text since 26.11.
+        [TestCase("Empty paragraph.txt")]
         public void RemoveEmptyParagraphs(string template)
         {
             string extension = Path.GetExtension(template);
@@ -126,6 +131,124 @@ namespace AssemblyExamples
                 ArtifactsDir + "Options.NextField.docx",
                 new DataSourceInfo(DataLayer.GetAllDataFromXml(), "ds"));
             //ExEnd:NextField
+        }
+
+        /// <summary>
+        /// A member missing in data fails the assembly by default. With AllowMissingMembers, it gives an empty value.
+        /// </summary>
+        [Test]
+        public void AllowMissingMembers()
+        {
+            //ExStart:AllowMissingMembers
+            // The template prints customer.Fax, which the data does not have.
+            Assert.Throws<InvalidOperationException>(() => new DocumentAssembler().AssembleDocument(
+                TemplatesDir + "Missing member.txt", ArtifactsDir + "Options.MissingMember.txt",
+                new DataSourceInfo(CustomerJson(), "customer")));
+
+            DocumentAssembler assembler = new DocumentAssembler { Options = DocumentAssemblyOptions.AllowMissingMembers };
+            assembler.AssembleDocument(TemplatesDir + "Missing member.txt", ArtifactsDir + "Options.AllowMissingMembers.txt",
+                new DataSourceInfo(CustomerJson(), "customer"));
+            //ExEnd:AllowMissingMembers
+
+            StringAssert.Contains("Customer: Quayside Bistro", File.ReadAllText(ArtifactsDir + "Options.AllowMissingMembers.txt"));
+        }
+
+        /// <summary>
+        /// With InlineErrorMessages, a template error does not throw: AssembleDocument returns false and the report shows
+        /// the error next to the tag.
+        /// </summary>
+        [TestCase("Syntax error.txt", "Character '>' is unexpected.")]
+        [TestCase("Missing member.txt", "Can not get the value of member 'Fax'")]
+        public void InlineErrorMessagesInReport(string template, string expectedError)
+        {
+            //ExStart:InlineErrorMessagesInReport
+            DocumentAssembler assembler = new DocumentAssembler { Options = DocumentAssemblyOptions.InlineErrorMessages };
+
+            bool success = assembler.AssembleDocument(TemplatesDir + template, ArtifactsDir + "Options.InlineError.txt",
+                new DataSourceInfo(CustomerJson(), "customer"));
+            //ExEnd:InlineErrorMessagesInReport
+
+            Assert.IsFalse(success);
+            StringAssert.Contains("Error! " + expectedError, File.ReadAllText(ArtifactsDir + "Options.InlineError.txt"));
+        }
+
+        /// <summary>
+        /// External resources (http, https, ftp, UNC) whose references come from data are skipped by default. A whitelist
+        /// allows trusted hosts, and a handler sees every decision and can provide the content itself.
+        /// Feature is supported by version 26.11 or greater.
+        /// </summary>
+        [Test]
+        public void ControlExternalResources()
+        {
+            //ExStart:ControlExternalResources
+            const string photoUri = "https://images.example.com/photos/no-photo.jpg";
+
+            RecordingHandler handler = new RecordingHandler(ImagesDir + "no-photo.jpg");
+            LoadSaveOptions options = new LoadSaveOptions();
+            options.WhitelistedResources.Add("images.example.com");
+            options.ExternalResourceHandler = handler;
+
+            DocumentAssembler assembler = new DocumentAssembler();
+            assembler.AssembleDocument(TemplatesDir + "Inserting image.docx",
+                ArtifactsDir + "Options.ControlExternalResources.docx", options,
+                new DataSourceInfo(photoUri, "expression"));
+            //ExEnd:ControlExternalResources
+
+            CollectionAssert.Contains(handler.Decisions, "Data " + photoUri + ": allowed");
+        }
+
+        /// <summary>
+        /// Render pages of a document to images.
+        /// Feature is supported by version 26.11 or greater.
+        /// </summary>
+        [Test]
+        public void GeneratePreview()
+        {
+            //ExStart:GeneratePreview
+            List<string> pages = new List<string>();
+
+            PreviewOptions previewOptions = new PreviewOptions(
+                pageNumber =>
+                {
+                    string path = ArtifactsDir + $"Options.GeneratePreview.page{pageNumber}.png";
+                    pages.Add(path);
+                    return File.Create(path);
+                },
+                (pageNumber, pageStream) => pageStream.Dispose());
+            previewOptions.PreviewFormat = PreviewFormats.PNG;
+            previewOptions.Resolution = 120;
+
+            new DocumentAssembler().GeneratePreview(TemplatesDir + "Customer orders.docx", previewOptions);
+            //ExEnd:GeneratePreview
+
+            Assert.IsNotEmpty(pages);
+            Assert.IsTrue(new FileInfo(pages[0]).Length > 0);
+        }
+
+        private static JsonDataSource CustomerJson()
+        {
+            return new JsonDataSource(new MemoryStream(Encoding.UTF8.GetBytes("{ \"Name\": \"Quayside Bistro\", \"Total\": 1234.5 }")));
+        }
+
+        public class RecordingHandler : ExternalResourceHandler
+        {
+            private readonly string mImagePath;
+
+            public RecordingHandler(string imagePath)
+            {
+                mImagePath = imagePath;
+            }
+
+            public List<string> Decisions { get; } = new List<string>();
+
+            public override void OnLoading(ExternalResourceLoadingArgs args)
+            {
+                Decisions.Add($"{args.Origin} {args.Uri}: {(args.Skipped ? "skipped" : "allowed")}");
+
+                // Provide the content instead of requesting it, so the example needs no network access.
+                if (!args.Skipped)
+                    args.Data = File.ReadAllBytes(mImagePath);
+            }
         }
     }
 }

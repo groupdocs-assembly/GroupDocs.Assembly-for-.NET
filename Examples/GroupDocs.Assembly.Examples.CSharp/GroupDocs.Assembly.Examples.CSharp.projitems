@@ -40,6 +40,11 @@
     <Compile Include="$(MSBuildThisFileDirectory)AdvancedUsage\SetBackColorFromHexString.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)AdvancedUsage\ControlExternalResources.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)AdvancedUsage\GenerateDocumentPreview.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)AdvancedUsage\InsertHtmlDynamically.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)BasicUsage\FormatValues.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)BasicUsage\UseConditionsAndVariables.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)AdvancedUsage\UseAggregatesAndGrouping.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)AdvancedUsage\HandleTemplateErrors.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)AdvancedUsage\Infrastructure\ExampleBase.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)AdvancedUsage\Infrastructure\ExampleResourcePaths.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Data\BusinessObjects.cs" />

@@ -1,0 +1,10 @@
+<<var [orders = customers.SelectMany(c => c.Order)]>>Orders: <<[orders.Count()]>>, units sold: <<[orders.Sum(o => o.ProductQuantity)]>>
+Revenue: <<[orders.Sum(o => o.Price * o.ProductQuantity)]:"N2">>
+Average price: <<[orders.Average(o => o.Price)]:"N2">>, highest: <<[orders.Max(o => o.Price)]:"N2">>, lowest: <<[orders.Min(o => o.Price)]:"N2">>
+
+Customers by revenue:
+<<foreach [c in customers.OrderByDescending(c => c.Order.Sum(o => o.Price * o.ProductQuantity))]>><<[c.CustomerName.Trim()]>>: <<[c.Order.Count()]>> orders, <<[c.Order.Sum(o => o.Price * o.ProductQuantity)]:"N2">>
+<</foreach>>
+Units by product:
+<<foreach [g in orders.GroupBy(o => o.Product.ProductName).OrderBy(g => g.Key)]>><<[g.Key]>>: <<[g.Sum(o => o.ProductQuantity)]>>
+<</foreach>>
