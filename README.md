@@ -2,6 +2,9 @@
 
 An on-premise [Document Automation Engine](https://products.groupdocs.com/assembly/net) that accepts a template document and data to generate documents as per syntax defined by the template. Data can be merged from various sources including CSV, XML, OData, JSON, .NET Objects & more.
 
+> **Use it from AI agents.** [GroupDocs.Assembly MCP Server](https://products.groupdocs.com/assembly/mcp/)
+> exposes this library to Claude, Cursor and GitHub Copilot as local tools: `dnx GroupDocs.Assembly.Mcp --yes`.
+
 <p align="center">
 
   <a title="Download GroupDocs.Assembly for .NET Sources" href="https://github.com/groupdocsassembly/GroupDocs_Assembly_NET/archive/master.zip">
